@@ -1,0 +1,131 @@
+{
+  "perfiles": [
+    {
+      "id": "u1",
+      "nombre": "Sofía Guerra",
+      "correo": "sofia@creatorbrain.app",
+      "nicho": "Lifestyle y bienestar",
+      "redes": ["Instagram", "TikTok"],
+      "frecuencia": "4 veces por semana"
+    },
+    { "id": "u2", "nombre": "Mateo Ríos", "correo": "mateo@example.com", "nicho": "Cocina", "redes": ["Instagram"], "frecuencia": "Diario" },
+    { "id": "u3", "nombre": "Valeria Luna", "correo": "valeria@example.com", "nicho": "Belleza", "redes": ["TikTok"], "frecuencia": "3 veces por semana" },
+    { "id": "u4", "nombre": "Andrés Paz", "correo": "andres@example.com", "nicho": "Educación", "redes": ["YouTube"], "frecuencia": "Semanal" }
+  ],
+  "objetivos": [
+    {
+      "id": "o1",
+      "usuarioId": "u1",
+      "titulo": "Llegar a 10 000 seguidores en Instagram",
+      "metrica": "Seguidores",
+      "meta": "10000",
+      "plazo": "2026-12-31",
+      "totalPasos": 10,
+      "creado": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "id": "o2",
+      "usuarioId": "u1",
+      "titulo": "Publicar 12 reels educativos",
+      "metrica": "Reels publicados",
+      "meta": "12",
+      "plazo": "2026-11-30",
+      "totalPasos": 12,
+      "creado": "2026-10-20T10:00:00.000Z"
+    },
+    {
+      "id": "o3",
+      "usuarioId": "u1",
+      "titulo": "Subir la tasa de guardados al 5 %",
+      "metrica": "Guardados por alcance",
+      "meta": "5%",
+      "plazo": "2027-01-15",
+      "totalPasos": 6,
+      "creado": "2026-11-01T10:00:00.000Z"
+    }
+  ],
+  "pasos_objetivo": [
+    { "id": "p1", "objetivoId": "o1", "posicion": 1, "fecha": "2026-10-03T18:00:00.000Z" },
+    { "id": "p2", "objetivoId": "o1", "posicion": 2, "fecha": "2026-10-09T18:00:00.000Z" },
+    { "id": "p3", "objetivoId": "o1", "posicion": 3, "fecha": "2026-10-17T18:00:00.000Z" },
+    { "id": "p4", "objetivoId": "o1", "posicion": 4, "fecha": "2026-10-28T18:00:00.000Z" },
+    { "id": "p5", "objetivoId": "o2", "posicion": 1, "fecha": "2026-10-22T18:00:00.000Z" },
+    { "id": "p6", "objetivoId": "o2", "posicion": 2, "fecha": "2026-10-26T18:00:00.000Z" },
+    { "id": "p7", "objetivoId": "o2", "posicion": 3, "fecha": "2026-10-31T18:00:00.000Z" },
+    { "id": "p8", "objetivoId": "o2", "posicion": 4, "fecha": "2026-11-03T18:00:00.000Z" },
+    { "id": "p9", "objetivoId": "o2", "posicion": 5, "fecha": "2026-11-05T18:00:00.000Z" },
+    { "id": "p10", "objetivoId": "o3", "posicion": 1, "fecha": "2026-11-04T18:00:00.000Z" }
+  ],
+  "hooks": [
+    { "id": "h1", "texto": "Deja de hacer esto si quieres que tu piel brille", "categoria": "Belleza", "autorId": "u3", "fecha": "2026-10-12T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 1840 },
+    { "id": "h2", "texto": "Nadie te dice esto sobre cocinar arroz perfecto", "categoria": "Alimentos", "autorId": "u2", "fecha": "2026-10-15T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 2310 },
+    { "id": "h3", "texto": "Así organizo mi semana en 15 minutos", "categoria": "Lifestyle", "autorId": "u1", "fecha": "2026-10-18T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 980 },
+    { "id": "h4", "texto": "El error que cometí durante 3 años y cómo lo arreglé", "categoria": "Educativo", "autorId": "u4", "fecha": "2026-10-20T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 1520 },
+    { "id": "h5", "texto": "POV: tu jefe ve tu historia de Instagram", "categoria": "Humor", "autorId": "u2", "fecha": "2026-10-22T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 3105 },
+    { "id": "h6", "texto": "3 pasos para editar un reel sin perder la tarde", "categoria": "Tutorial", "autorId": "u4", "fecha": "2026-10-25T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 1210 },
+    { "id": "h7", "texto": "Lo que pasa en tu cuerpo si caminas 30 minutos al día", "categoria": "Salud", "autorId": "u3", "fecha": "2026-10-28T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 870 },
+    { "id": "h8", "texto": "Pinté esto con solo tres colores, mira el final", "categoria": "Arte", "autorId": "u4", "fecha": "2026-11-01T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 640 },
+    { "id": "h9", "texto": "Compra este curso milagroso y hazte rico ya", "categoria": "Educativo", "autorId": "u2", "fecha": "2026-11-02T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 120 },
+    { "id": "h10", "texto": "Mi rutina de mañana sin pantallas", "categoria": "Lifestyle", "autorId": "u1", "fecha": "2026-11-03T10:00:00.000Z", "visibilidad": "privado", "origen": "calendario", "oculto": false, "vistas": 0 },
+    { "id": "h11", "texto": "Si tienes 5 minutos, haz este estiramiento", "categoria": "Salud", "autorId": "u1", "fecha": "2026-11-04T10:00:00.000Z", "visibilidad": "publico", "origen": "banco", "oculto": false, "vistas": 410 }
+  ],
+  "likes": [
+    { "usuarioId": "u2", "hookId": "h1" },
+    { "usuarioId": "u4", "hookId": "h1" },
+    { "usuarioId": "u3", "hookId": "h2" },
+    { "usuarioId": "u4", "hookId": "h2" },
+    { "usuarioId": "u1", "hookId": "h2" },
+    { "usuarioId": "u3", "hookId": "h5" },
+    { "usuarioId": "u4", "hookId": "h5" },
+    { "usuarioId": "u2", "hookId": "h3" },
+    { "usuarioId": "u2", "hookId": "h4" }
+  ],
+  "favoritos": [
+    { "usuarioId": "u1", "hookId": "h2" },
+    { "usuarioId": "u1", "hookId": "h4" },
+    { "usuarioId": "u1", "hookId": "h5" }
+  ],
+  "reportes_hooks": [
+    { "id": "r1", "hookId": "h9", "usuarioId": "u3", "motivo": "spam", "comentario": "Promoción engañosa", "fecha": "2026-11-03T10:00:00.000Z", "estado": "pendiente" },
+    { "id": "r2", "hookId": "h9", "usuarioId": "u4", "motivo": "spam", "comentario": "", "fecha": "2026-11-04T10:00:00.000Z", "estado": "pendiente" }
+  ],
+  "publicaciones": [
+    { "id": "pub1", "usuarioId": "u1", "fecha": "2026-11-02", "titulo": "Rutina de domingo", "formato": "Reel", "red": "Instagram", "etiquetas": ["rutina"], "hookId": "h3", "estado": "publicada" },
+    { "id": "pub2", "usuarioId": "u1", "fecha": "2026-11-04", "titulo": "Estiramiento exprés", "formato": "TikTok", "red": "TikTok", "etiquetas": ["salud"], "hookId": "h11", "estado": "publicada" },
+    { "id": "pub3", "usuarioId": "u1", "fecha": "2026-11-09", "titulo": "Mañana sin pantallas", "formato": "Reel", "red": "Instagram", "etiquetas": ["rutina", "bienestar"], "hookId": "h10", "estado": "programada" },
+    { "id": "pub4", "usuarioId": "u1", "fecha": "2026-11-12", "titulo": "Carrusel: 5 hábitos", "formato": "Carrusel", "red": "Instagram", "etiquetas": ["habitos"], "hookId": null, "estado": "programada" },
+    { "id": "pub5", "usuarioId": "u1", "fecha": "2026-11-18", "titulo": "Q&A en historias", "formato": "Historia", "red": "Instagram", "etiquetas": ["comunidad"], "hookId": null, "estado": "programada" }
+  ],
+  "estadisticas": [
+    { "publicacionId": "pub1", "alcance": 4200, "interacciones": 380, "seguidores": 64 },
+    { "publicacionId": "pub2", "alcance": 2900, "interacciones": 210, "seguidores": 31 }
+  ],
+  "ideas_notas": [
+    { "id": "n1", "usuarioId": "u1", "texto": "Día en mi vida sin celular", "x": 12, "y": 18, "color": "amarillo" },
+    { "id": "n2", "usuarioId": "u1", "texto": "Matcha en casa paso a paso", "x": 46, "y": 12, "color": "rosa" },
+    { "id": "n3", "usuarioId": "u1", "texto": "Aprender algo nuevo en 7 días", "x": 74, "y": 30, "color": "celeste" },
+    { "id": "n4", "usuarioId": "u1", "texto": "Cita conmigo misma", "x": 22, "y": 60, "color": "rosa" },
+    { "id": "n5", "usuarioId": "u1", "texto": "Frasco de recuerdos del mes", "x": 58, "y": 64, "color": "amarillo" }
+  ],
+  "ideas_hilos": [
+    { "id": "t1", "a": "n1", "b": "n4" },
+    { "id": "t2", "a": "n2", "b": "n3" }
+  ],
+  "tendencias": [
+    { "id": "tr1", "semana": "2026-11-02", "titulo": "Recetas de una sola sartén", "resumen": "Videos cortos de comidas completas en una sola sartén, grabados en cenital con texto grande en pantalla.", "categoria": "Alimentos", "fuente": "Later Blog", "fuenteUrl": "https://later.com/blog/", "estado": "publicada" },
+    { "id": "tr2", "semana": "2026-11-02", "titulo": "Desayunos de colores", "resumen": "Bowls con frutas de temporada ordenadas por color; los creadores muestran el antes y después del plato.", "categoria": "Alimentos", "fuente": "YouTube: Food Trends Weekly", "fuenteUrl": "https://www.youtube.com/", "estado": "publicada" },
+    { "id": "tr3", "semana": "2026-11-02", "titulo": "Maquillaje sin espejo", "resumen": "Retos de maquillarse sin mirarse y revelar el resultado al final. Alta tasa de comentarios.", "categoria": "Belleza", "fuente": "Hootsuite Blog", "fuenteUrl": "https://blog.hootsuite.com/", "estado": "publicada" },
+    { "id": "tr4", "semana": "2026-11-02", "titulo": "Vlogs de un día lento", "resumen": "Videos con ritmo pausado, sonido ambiente y sin música; celebran rutinas tranquilas y offline.", "categoria": "Lifestyle", "fuente": "Instagram @creators", "fuenteUrl": "https://www.instagram.com/creators/", "estado": "publicada" },
+    { "id": "tr5", "semana": "2026-11-02", "titulo": "Diario de recuerdos en frasco", "resumen": "Llenar un frasco con notas o dulces cada día para recordar pequeños logros, sin rachas ni presión.", "categoria": "Lifestyle", "fuente": "YouTube: Slow Living", "fuenteUrl": "https://www.youtube.com/", "estado": "publicada" },
+    { "id": "tr6", "semana": "2026-11-02", "titulo": "Explicaciones en 30 segundos", "resumen": "Carruseles y reels que resumen un concepto complejo con una analogía cotidiana.", "categoria": "Educativo", "fuente": "Sprout Social Insights", "fuenteUrl": "https://sproutsocial.com/insights/", "estado": "publicada" },
+    { "id": "tr7", "semana": "2026-11-02", "titulo": "POV de oficina", "resumen": "Sketches de situaciones laborales con texto en pantalla y audio en tendencia.", "categoria": "Humor", "fuente": "YouTube: Reels Report", "fuenteUrl": "https://www.youtube.com/", "estado": "publicada" },
+    { "id": "tr8", "semana": "2026-11-02", "titulo": "Tutoriales con pantalla dividida", "resumen": "Mostrar el proceso a la izquierda y el resultado a la derecha mantiene la retención alta.", "categoria": "Tutorial", "fuente": "Later Blog", "fuenteUrl": "https://later.com/blog/", "estado": "publicada" },
+    { "id": "tr9", "semana": "2026-11-02", "titulo": "Caminatas de 12-3-30", "resumen": "La rutina de caminadora sigue creciendo, ahora con versiones al aire libre y diarios de progreso.", "categoria": "Salud", "fuente": "Hootsuite Blog", "fuenteUrl": "https://blog.hootsuite.com/", "estado": "publicada" }
+  ],
+  "chat_historial": [],
+  "chat_uso_diario": [],
+  "notificaciones": [
+    { "id": "not1", "usuarioId": "u1", "aviso": "Nuevo newsletter: 9 tendencias de la semana", "fecha": "2026-11-02T08:00:00.000Z", "leido": false, "tipo": "newsletter" }
+  ],
+  "actividad": []
+}

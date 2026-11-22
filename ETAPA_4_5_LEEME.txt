@@ -1,0 +1,24 @@
+CREATORBRAIN · ETAPA 4.5
+PASOS PERSONALIZADOS PARA PUNCH CARDS
+
+1. Extrae el ZIP.
+2. Abre la carpeta interior CreatorBrain_Etapa4_3, donde están server.js, lib, public y package.json.
+3. Copia tu archivo .env a esa carpeta. No compartas ni subas ese archivo.
+4. Ejecuta en la terminal: npm.cmd start
+5. Abre http://localhost:3000 e inicia sesión con tu cuenta existente.
+
+NOVEDADES
+- El formulario de objetivos incluye pasos personalizados, uno por línea.
+- La cantidad de pasos debe coincidir con el número de perforaciones.
+- Las tarjetas muestran el listado y el estado de cada paso.
+- Perforar completa el paso siguiente; deshacer lo devuelve a pendiente sin borrar el texto.
+- Los pasos de objetivos ya existentes pueden editarse desde «Editar mis pasos».
+- Inicio muestra la lista de pasos del objetivo destacado.
+
+IMPORTANTE
+- No necesitas crear otra cuenta.
+- No necesitas ejecutar una migración SQL nueva.
+- No reemplaces ni compartas tu .env.
+- Conserva tu carpeta anterior hasta verificar esta versión.
+
+Pruebas automatizadas: 27/27 aprobadas.

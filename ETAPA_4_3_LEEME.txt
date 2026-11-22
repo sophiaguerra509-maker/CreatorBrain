@@ -1,0 +1,26 @@
+CREATORBRAIN · ETAPA 4.3
+
+CAMBIOS
+- El frasco de Hooks Guardados usa la ilustración de frasco suministrada.
+- La Lluvia de ideas usa el tablero de corcho suministrado y queda como pestaña dentro de Calendario.
+- Se quitó la sección independiente Ideas de la navegación.
+- Se eliminó por completo el asistente conversacional de IA (interfaz y rutas /api/chat).
+- Se corrigió el guardado de la foto del ID Card usando upsert del perfil y Storage privado de Supabase. Cada carga del perfil solicita una URL firmada nueva para mostrar la foto persistida.
+- Se conserva el clasificador de noticias del Newsletter que puede usar OPENAI_API_KEY; no es un asistente conversacional.
+
+INSTALACIÓN
+1. Detén el servidor actual con Ctrl+C.
+2. Extrae esta carpeta en una ubicación nueva.
+3. Copia tu archivo .env privado de la carpeta anterior a la raíz de esta carpeta. No compartas ese archivo.
+4. Abre esta carpeta nueva en VS Code.
+5. Ejecuta npm.cmd start.
+6. Abre http://localhost:3000 e inicia sesión con la cuenta que ya creaste.
+
+IMPORTANTE
+- No vuelvas a ejecutar las migraciones SQL: esta versión no requiere migraciones nuevas.
+- No elimines la carpeta anterior hasta comprobar el perfil y el resto de la aplicación.
+- No se incluyen .env ni node_modules.
+- No se eliminan tablas ni datos existentes de Supabase.
+
+PRUEBAS
+22 pruebas automatizadas aprobadas, incluidas pruebas de sesión, separación entre cuentas, almacenamiento persistente de foto y retirada del endpoint del asistente.

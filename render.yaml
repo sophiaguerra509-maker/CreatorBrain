@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: creatorbrain
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CREATORBRAIN_DATA_BACKEND
+        value: supabase
+      - key: ALLOW_PUBLIC_SIGNUPS
+        value: "false"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SITE_URL
+        sync: false

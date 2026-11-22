@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#102219" />
+  <title>Confirmar acceso · CreatorBrain</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="module" src="/js/auth-callback.js"></script>
+</head>
+<body>
+  <main class="auth-screen">
+    <section class="auth-paper" aria-labelledby="callback-title">
+      <img class="auth-logo" src="/assets/logo-creatorbrain.png" alt="CreatorBrain" />
+      <p class="eyebrow">Acceso seguro</p>
+      <h1 id="callback-title">Verificando tu enlace…</h1>
+      <p class="auth-intro" id="callback-message" role="status" aria-live="polite">Estamos validando el enlace con Supabase.</p>
+      <form id="new-password-form" class="auth-form" hidden>
+        <label for="new-password">Nueva contraseña</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        <label for="confirm-password">Repite la contraseña</label>
+        <input id="confirm-password" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        <button class="btn primary auth-submit" type="submit">Guardar contraseña</button>
+      </form>
+      <p class="auth-message" id="callback-error"></p>
+      <a class="auth-link" id="back-home" href="/" hidden>Ir a CreatorBrain</a>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Dependencies
+/node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Build / logs
+/build/
+/.next/
+/out/
+npm-debug.log*
+yarn-debug.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+/data/db.json.*.tmp

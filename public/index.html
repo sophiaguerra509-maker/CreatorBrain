@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102219" />
+    <title>CreatorBrain · Tu espacio de creación</title>
+    <meta name="description" content="Banco de hooks colaborativo, calendario de publicaciones, lluvia de ideas y newsletter de tendencias para creadores." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/auth.js"></script>
+  </head>
+  <body>
+    <section class="auth-screen" id="auth-screen" hidden aria-labelledby="auth-title">
+      <div class="auth-paper">
+        <img class="auth-logo" src="/assets/logo-creatorbrain.png" alt="CreatorBrain" />
+        <p class="eyebrow">Tu espacio privado de creación</p>
+        <h1 id="auth-title">Tu creatividad merece un lugar propio.</h1>
+        <p class="auth-intro">Entra a tu estudio para organizar ideas, guardar hooks y hacer crecer tus proyectos.</p>
+        <div class="auth-switch" role="tablist" aria-label="Acceso a CreatorBrain">
+          <button type="button" data-auth-mode="login" aria-selected="true">Iniciar sesión</button>
+          <button type="button" data-auth-mode="register" aria-selected="false">Crear cuenta</button>
+        </div>
+        <form id="login-form" class="auth-form">
+          <label for="login-email">Correo electrónico</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required maxlength="128" />
+          <button class="btn primary auth-submit" type="submit">Entrar a CreatorBrain</button>
+          <button class="auth-link" id="forgot-password" type="button">Olvidé mi contraseña</button>
+        </form>
+        <form id="register-form" class="auth-form" hidden>
+          <label for="register-name">Nombre</label>
+          <input id="register-name" name="displayName" autocomplete="name" required maxlength="80" />
+          <label for="register-email">Correo electrónico</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+          <label for="register-password">Contraseña</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" />
+          <button class="btn primary auth-submit" type="submit">Crear mi cuenta</button>
+        </form>
+        <form id="recover-form" class="auth-form" hidden>
+          <p>Te enviaremos un enlace para recuperar el acceso a tu cuenta.</p>
+          <label for="recover-email">Correo electrónico</label>
+          <input id="recover-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+          <button class="btn primary auth-submit" type="submit">Enviar enlace</button>
+          <button class="auth-link" type="button" data-auth-mode="login">Volver a iniciar sesión</button>
+        </form>
+        <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+        <p class="auth-foot" id="invite-only-note" hidden>CreatorBrain está en beta privada. Para acceder necesitas una invitación.</p>
+        <p class="auth-foot">Un espacio por cuenta. Tus ideas y objetivos permanecen privados.</p>
+      </div>
+    </section>
+    <a class="skip" href="#vista">Saltar al contenido</a>
+    <header class="topbar">
+      <a href="#/inicio" class="brand" aria-label="CreatorBrain, ir a Inicio">
+        <img class="brand-logo" src="/assets/logo-creatorbrain.png" alt="CreatorBrain" />
+      </a>
+      <nav class="tabs" aria-label="Principal">
+        <a href="#/inicio" data-ruta="inicio">Inicio</a>
+        <a href="#/hooks" data-ruta="hooks">Hooks</a>
+        <a href="#/calendario" data-ruta="calendario">Calendario</a>
+        <a href="#/newsletter" data-ruta="newsletter">Newsletter</a>
+        <a href="#/perfil" data-ruta="perfil">Perfil</a>
+      </nav>
+      <div class="top-actions">
+        <button class="bell" id="bell" aria-label="Notificaciones" aria-expanded="false" aria-controls="notif-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+          <span class="bell-dot" hidden></span>
+        </button>
+        <a href="#/perfil" class="avatar" id="avatar" aria-label="Perfil">S</a>
+        <span class="mode-status" id="mode-status" hidden>Modo local · 1 cuenta</span>
+        <button class="logout-button" id="logout" type="button">Salir</button>
+        <div class="notif-panel paper" id="notif-panel" hidden role="dialog" aria-label="Notificaciones"></div>
+      </div>
+    </header>
+
+    <main id="vista" tabindex="-1" aria-live="polite"></main>
+
+    <nav class="bottombar" aria-label="Principal móvil">
+      <a href="#/inicio" data-ruta="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Inicio</a>
+      <a href="#/hooks" data-ruta="hooks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v10a4 4 0 1 0 8 0v-2"/><path d="m13 14 3-3 3 3"/></svg>Hooks</a>
+      <a href="#/calendario" data-ruta="calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</a>
+      <a href="#/newsletter" data-ruta="newsletter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3z"/></svg>Tendencias</a>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

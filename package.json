@@ -1,0 +1,19 @@
+{
+  "name": "creatorbrain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CreatorBrain: espacio privado para organizar objetivos SMART, Punch Cards, hooks, calendario editorial, lluvia de ideas y tendencias para creadores.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch-path=server.js --watch-path=lib server.js",
+    "start": "node server.js",
+    "reset-db": "node scripts/reset-db.js",
+    "migrate-json-preview": "node scripts/migrate-json-to-supabase.js",
+    "migrate-json": "node scripts/migrate-json-to-supabase.js --apply",
+    "test": "node --test",
+    "check": "node scripts/check-project.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
