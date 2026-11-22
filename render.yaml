@@ -12,7 +12,7 @@ services:
       - key: CREATORBRAIN_DATA_BACKEND
         value: supabase
       - key: ALLOW_PUBLIC_SIGNUPS
-        value: "false"
+        value: "true"
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_ANON_KEY
