@@ -96,7 +96,6 @@ export default async function inicio(main) {
                   </article>`).join("")
               : `<div class="home-notif-empty"><span aria-hidden="true">✧</span><strong>Todo en calma</strong><p>No tienes avisos pendientes. Aquí aparecerán recordatorios de tus publicaciones y actividad.</p></div>`}
           </div>
-          <button class="home-notif-open" type="button" data-open-notifications>Ver centro completo <span aria-hidden="true">↗</span></button>
         </section>
 
         <section class="paper b-azul home-hooks" aria-labelledby="t-hooks">
@@ -119,10 +118,6 @@ export default async function inicio(main) {
 
   root.addEventListener("click", async (e) => {
     if (e.target.closest("[data-retry]")) return cargar();
-    if (e.target.closest("[data-open-notifications]")) {
-      document.getElementById("bell")?.click();
-      return;
-    }
     const like = e.target.closest("[data-like]");
     const save = e.target.closest("[data-save]");
     try {
