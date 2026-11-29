@@ -303,6 +303,7 @@ export default async function calendario(main, { sub, refrescarAvisos }) {
         await api(`/publicaciones/${p.id}`, { method: "DELETE" });
         estado.detalle = null;
         toast("Publicación eliminada");
+        await refrescarAvisos();
         return cargarCalendario();
       }
       const comp = t.closest("[data-compartir]");
@@ -387,7 +388,7 @@ export default async function calendario(main, { sub, refrescarAvisos }) {
         }
         estado.sel = body.fecha;
         estado.cursor = parseISO(body.fecha);
-        refrescarAvisos();
+        await refrescarAvisos();
         return await cargarCalendario();
       }
       if (form.matches("[data-form-stats]")) {
@@ -398,6 +399,7 @@ export default async function calendario(main, { sub, refrescarAvisos }) {
         });
         estado.pubs = estado.pubs.map((x) => (x.id === id ? p : x));
         toast("Estadísticas guardadas");
+        await refrescarAvisos();
         return pintarCalendario();
       }
     } catch (err) {
