@@ -39,7 +39,9 @@ function hookCard(h) {
       <button class="act save" data-act="save" aria-pressed="${h.guardado}">${icon.star}<span>${h.guardado ? "En tu frasco" : "Guardar"}</span></button>
       ${
         h.esMio
-          ? `<button class="act" data-act="vis">${privado ? "Hacer público" : "Hacer privado"}</button>`
+          ? `<button class="act" data-act="vis">${privado ? "Hacer público" : "Hacer privado"}</button>${
+              privado ? `<button class="act delete" data-act="delete" aria-label="Eliminar este hook privado">${icon.trash}Eliminar</button>` : ""
+            }`
           : `<button class="act report" data-act="report" ${h.reportado ? "disabled" : ""}>${icon.flag}${h.reportado ? "Reportado" : "Reportar"}</button>`
       }
     </div>
@@ -64,6 +66,17 @@ function reportForm() {
       <button class="btn ghost sm" type="button" data-cancel-report>Cancelar</button>
     </div>
   </form>`;
+}
+
+function deleteConfirm(h) {
+  return `
+  <div class="delete-confirm" role="alertdialog" aria-label="Confirmar eliminación" data-delete-confirm>
+    <p>¿Eliminar este hook privado? Se quitará también de tu frasco y de las publicaciones del calendario donde lo usaste. Esta acción no se puede deshacer.</p>
+    <div style="display:flex;gap:8px">
+      <button class="btn danger sm" type="button" data-confirm-delete>Sí, eliminar</button>
+      <button class="btn ghost sm" type="button" data-cancel-delete>Cancelar</button>
+    </div>
+  </div>`;
 }
 
 function jar(hooks, sel) {
@@ -206,6 +219,27 @@ export default async function hooks(main, { sub }) {
       return pintarLista();
     }
     if (e.target.closest("[data-cancel-report]")) return e.target.closest("[data-report-form]").remove();
+    if (e.target.closest("[data-cancel-delete]")) {
+      const caja = e.target.closest("[data-delete-confirm]");
+      const tarjeta = caja.closest("[data-id]");
+      caja.remove();
+      return tarjeta.querySelector('[data-act="delete"]')?.focus();
+    }
+    const confirmarBorrado = e.target.closest("[data-confirm-delete]");
+    if (confirmarBorrado) {
+      const idBorrar = confirmarBorrado.closest("[data-id]").dataset.id;
+      confirmarBorrado.disabled = true;
+      try {
+        const r = await api(`/hooks/${idBorrar}`, { method: "DELETE" });
+        const n = r.publicacionesDesvinculadas ?? 0;
+        toast(n ? `Hook eliminado · se quitó de ${n} publicación${n === 1 ? "" : "es"}` : "Hook eliminado");
+        estado.candy = null;
+        return cargar();
+      } catch (err) {
+        confirmarBorrado.disabled = false;
+        return toast(err.message, "err");
+      }
+    }
 
     const btn = e.target.closest("[data-act]");
     if (!btn) return;
@@ -236,6 +270,11 @@ export default async function hooks(main, { sub }) {
         toast(nueva === "publico" ? "Hook publicado en el banco" : "Hook marcado como privado");
         if (estado.tab === "explorar") return cargar();
         pintarLista();
+      } else if (btn.dataset.act === "delete") {
+        if (card.querySelector("[data-delete-confirm]")) return;
+        root.querySelectorAll("[data-delete-confirm], [data-report-form]").forEach((f) => f.remove());
+        card.insertAdjacentHTML("beforeend", deleteConfirm(h));
+        card.querySelector("[data-cancel-delete]").focus();
       } else if (btn.dataset.act === "report") {
         root.querySelectorAll("[data-report-form]").forEach((f) => f.remove());
         card.insertAdjacentHTML("beforeend", reportForm());
