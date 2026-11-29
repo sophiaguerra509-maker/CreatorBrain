@@ -10,7 +10,7 @@ test('Inicio distribuye las tarjetas en una cuadrícula con centro de notificaci
     assert.match(inicio, new RegExp(`class="paper [^"]*${area}`));
   }
   assert.match(inicio, /resumen\.notificaciones\.slice\(0, 4\)/);
-  assert.match(inicio, /data-open-notifications/);
+  assert.doesNotMatch(inicio, /Ver centro completo|data-open-notifications/);
   assert.match(css, /grid-template-areas:\s*"objective calendar notifications"\s*"hooks hooks trends"/);
   assert.match(css, /grid-template-areas:\s*"objective calendar"\s*"hooks hooks"\s*"trends notifications"/);
 });
