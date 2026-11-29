@@ -194,8 +194,9 @@ test('modo Supabase mantiene notas, hilos, calendario y estadísticas en tablas 
   }finally{child.kill('SIGTERM');await new Promise(resolve=>provider.close(resolve));}
 });
 
-test('modo Supabase arma el resumen de Inicio con perfil, objetivos, calendario y notificaciones', async () => {
+test('modo Supabase arma el resumen y elimina notificaciones de publicaciones vencidas', async () => {
   const goalId='00000000-0000-4000-8000-000000000040';
+  let notifications=[{id:'00000000-0000-4000-8000-000000000043',user_id:user.id,dedupe_key:'pub:old:2026-11-25',message:'Tienes una publicación pronto',kind:'publicacion',is_read:false,created_at:'2026-11-20T08:00:00.000Z'}];
   const provider=createServer(async(req,res)=>{
     const url=new URL(req.url,'http://provider');
     const json=(value,status=200)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(value));};
@@ -206,7 +207,8 @@ test('modo Supabase arma el resumen de Inicio con perfil, objetivos, calendario 
     if(url.pathname==='/rest/v1/goal_steps') return json([{id:'00000000-0000-4000-8000-000000000041',goal_id:goalId,position:1,description:'Paso 1',completed_at:'2026-11-02T00:00:00.000Z'}]);
     if(url.pathname==='/rest/v1/calendar_events') return json([{id:'00000000-0000-4000-8000-000000000042',user_id:user.id,title:'Publicación',event_date:'2026-11-25',status:'planned'}]);
     if(url.pathname==='/rest/v1/hooks') return json([]);
-    if(url.pathname==='/rest/v1/notifications') return json([{id:'00000000-0000-4000-8000-000000000043',user_id:user.id,message:'Tienes una publicación pronto',kind:'publicacion',is_read:false,created_at:'2026-11-20T08:00:00.000Z'}]);
+    if(url.pathname==='/rest/v1/notifications' && req.method==='DELETE'){notifications=[];return json([]);}
+    if(url.pathname==='/rest/v1/notifications') return json(notifications);
     json({message:'not found'},404);
   });
   provider.listen(0,'127.0.0.1'); await once(provider,'listening');
@@ -224,7 +226,7 @@ test('modo Supabase arma el resumen de Inicio con perfil, objetivos, calendario 
     assert.equal(data.objetivo.pasosCompletados,1);
     assert.equal('chatRestantes' in data,false);
     assert.equal(data.newsletterDisponible,false);
-    assert.equal(data.notificaciones[0].aviso,'Tienes una publicación pronto');
+    assert.deepEqual(data.notificaciones,[]);
   }finally{child.kill('SIGTERM');await new Promise(resolve=>provider.close(resolve));}
 });
 
