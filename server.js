@@ -547,3 +547,486 @@ route("POST", "/api/hooks/:id/vista", async ({ id }) =>
 route("POST", "/api/hooks/:id/reporte", async ({ id }, body) =>
   transaction((db) => {
     const h = hookVisible(db, id);
+    if (h.autorId === USUARIO) fail(400, "No puedes reportar tus propios hooks.");
+    if (db.reportes_hooks.some((r) => r.hookId === id && r.usuarioId === USUARIO)) fail(409, "Ya reportaste este hook.");
+    const comentario = typeof body.comentario === "string" ? body.comentario.trim().slice(0, 200) : "";
+    db.reportes_hooks.push({
+      id: newId("r"),
+      hookId: id,
+      usuarioId: USUARIO,
+      motivo: enLista(body.motivo, MOTIVOS, "El motivo"),
+      comentario,
+      fecha: new Date().toISOString(),
+      estado: "pendiente",
+    });
+    const total = db.reportes_hooks.filter((r) => r.hookId === id && r.estado === "pendiente").length;
+    if (total >= REPORTES_PARA_OCULTAR) h.oculto = true;
+    return { ok: true, oculto: h.oculto };
+  }),
+);
+
+/* Publicaciones */
+route("GET", "/api/publicaciones", async (_, __, query) => {
+  const db = await load();
+  const red = query.get("red");
+  const formato = query.get("formato");
+  const etiqueta = query.get("etiqueta");
+  const desde = query.get("desde");
+  const hasta = query.get("hasta");
+  db.actividad.push({ usuarioId: USUARIO, seccion: "calendario", filtros: { red, formato, etiqueta }, fecha: new Date().toISOString() });
+  if (db.actividad.length > 500) db.actividad.splice(0, db.actividad.length - 500);
+  return db.publicaciones
+    .filter((p) => p.usuarioId === USUARIO)
+    .filter((p) => !red || p.red === red)
+    .filter((p) => !formato || p.formato === formato)
+    .filter((p) => !etiqueta || p.etiquetas.includes(etiqueta))
+    .filter((p) => !desde || p.fecha >= desde)
+    .filter((p) => !hasta || p.fecha <= hasta)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    .map((p) => publicacionDTO(db, p));
+});
+
+function leerPublicacion(db, body) {
+  const etiquetas = Array.isArray(body.etiquetas)
+    ? [...new Set(body.etiquetas.map((e) => String(e).trim().toLowerCase().replace(/^#/, "")).filter(Boolean))].slice(0, 6)
+    : [];
+  let hookId = null;
+  if (body.hookNuevo) {
+    const t = texto(body.hookNuevo, "hook", 120);
+    if (db.hooks.some((h) => normalizar(h.texto) === normalizar(t))) fail(409, "Ese hook ya existe; elígelo del banco.");
+    const hook = {
+      id: newId("h"),
+      texto: t,
+      categoria: enLista(body.hookCategoria ?? "Lifestyle", CATEGORIAS, "La categoría del hook"),
+      autorId: USUARIO,
+      fecha: new Date().toISOString(),
+      visibilidad: "privado",
+      origen: "calendario",
+      oculto: false,
+      vistas: 0,
+    };
+    db.hooks.push(hook);
+    hookId = hook.id;
+  } else if (body.hookId) {
+    hookId = hookVisible(db, body.hookId).id;
+  }
+  return {
+    fecha: fecha(body.fecha, "La fecha"),
+    titulo: texto(body.titulo, "título", 60),
+    formato: enLista(body.formato, FORMATOS, "El formato"),
+    red: enLista(body.red, REDES, "La red"),
+    etiquetas,
+    hookId,
+    estado: body.estado === "publicada" ? "publicada" : "programada",
+  };
+}
+
+route("POST", "/api/publicaciones", async (_, body) =>
+  transaction((db) => {
+    const p = { id: newId("pub"), usuarioId: USUARIO, ...leerPublicacion(db, body) };
+    db.publicaciones.push(p);
+    generarNotificacionesProximas(db);
+    return publicacionDTO(db, p);
+  }),
+);
+
+const publicacionPropia = (db, id) => {
+  const p = db.publicaciones.find((x) => x.id === id && x.usuarioId === USUARIO);
+  if (!p) fail(404, "No encontramos esa publicación.");
+  return p;
+};
+
+route("PUT", "/api/publicaciones/:id", async ({ id }, body) =>
+  transaction((db) => {
+    const p = publicacionPropia(db, id);
+    Object.assign(p, leerPublicacion(db, { ...p, hookId: p.hookId, ...body }));
+    return publicacionDTO(db, p);
+  }),
+);
+
+route("DELETE", "/api/publicaciones/:id", async ({ id }) =>
+  transaction((db) => {
+    publicacionPropia(db, id);
+    db.publicaciones = db.publicaciones.filter((p) => p.id !== id);
+    db.estadisticas = db.estadisticas.filter((s) => s.publicacionId !== id);
+    return { ok: true };
+  }),
+);
+
+route("PUT", "/api/publicaciones/:id/estadisticas", async ({ id }, body) =>
+  transaction((db) => {
+    const p = publicacionPropia(db, id);
+    const stats = {
+      publicacionId: id,
+      alcance: entero(body.alcance, "El alcance"),
+      interacciones: entero(body.interacciones, "Las interacciones"),
+      seguidores: entero(body.seguidores, "Los seguidores ganados"),
+    };
+    db.estadisticas = [...db.estadisticas.filter((s) => s.publicacionId !== id), stats];
+    p.estado = "publicada";
+    return publicacionDTO(db, p);
+  }),
+);
+
+/* Lluvia de ideas */
+route("GET", "/api/ideas", async () => {
+  const db = await load();
+  const notas = db.ideas_notas.filter((n) => n.usuarioId === USUARIO);
+  const ids = new Set(notas.map((n) => n.id));
+  return { notas, hilos: db.ideas_hilos.filter((h) => ids.has(h.a) && ids.has(h.b)) };
+});
+
+route("POST", "/api/ideas", async (_, body) =>
+  transaction((db) => {
+    const nota = {
+      id: newId("n"),
+      usuarioId: USUARIO,
+      texto: texto(body.texto, "idea", 40),
+      x: Math.round(8 + Math.random() * 72),
+      y: Math.round(10 + Math.random() * 66),
+      color: COLORES.includes(body.color) ? body.color : COLORES[db.ideas_notas.length % 3],
+    };
+    db.ideas_notas.push(nota);
+    return nota;
+  }),
+);
+
+const notaPropia = (db, id) => {
+  const n = db.ideas_notas.find((x) => x.id === id && x.usuarioId === USUARIO);
+  if (!n) fail(404, "No encontramos esa nota.");
+  return n;
+};
+
+route("PUT", "/api/ideas/:id", async ({ id }, body) =>
+  transaction((db) => {
+    const n = notaPropia(db, id);
+    if (body.x !== undefined) n.x = Math.min(92, Math.max(0, Number(body.x) || 0));
+    if (body.y !== undefined) n.y = Math.min(90, Math.max(0, Number(body.y) || 0));
+    if (body.texto !== undefined) n.texto = texto(body.texto, "idea", 40);
+    return n;
+  }),
+);
+
+route("DELETE", "/api/ideas/:id", async ({ id }) =>
+  transaction((db) => {
+    notaPropia(db, id);
+    db.ideas_notas = db.ideas_notas.filter((n) => n.id !== id);
+    db.ideas_hilos = db.ideas_hilos.filter((h) => h.a !== id && h.b !== id);
+    return { ok: true };
+  }),
+);
+
+route("POST", "/api/ideas/hilos", async (_, body) =>
+  transaction((db) => {
+    const a = notaPropia(db, body.a).id;
+    const b = notaPropia(db, body.b).id;
+    if (a === b) fail(400, "Elige dos notas distintas.");
+    const existente = db.ideas_hilos.find((h) => (h.a === a && h.b === b) || (h.a === b && h.b === a));
+    if (existente) {
+      db.ideas_hilos = db.ideas_hilos.filter((h) => h.id !== existente.id);
+      return { accion: "quitado", hilo: existente };
+    }
+    const hilo = { id: newId("t"), a, b };
+    db.ideas_hilos.push(hilo);
+    return { accion: "creado", hilo };
+  }),
+);
+
+route("DELETE", "/api/ideas/hilos/:id", async ({ id }) =>
+  transaction((db) => {
+    db.ideas_hilos = db.ideas_hilos.filter((h) => h.id !== id);
+    return { ok: true };
+  }),
+);
+
+/* Newsletter */
+route("GET", "/api/tendencias", async () => {
+  const live = await noticiasReales();
+  if (live) return live;
+  return { semana: hoyISO(), categorias: NEWS_CATEGORIAS, conteo: Object.fromEntries(NEWS_CATEGORIAS.map(c => [c, 0])), tendencias: [], actualizado: null, origen: "Fuentes internacionales RSS", aviso: "No se pudo conectar con las fuentes en este momento. No mostramos noticias de demostración como si fueran tendencias reales; intenta actualizar más tarde." };
+});
+
+/* Notificaciones */
+route("POST", "/api/notificaciones/leer", async () =>
+  transaction((db) => {
+    db.notificaciones.forEach((n) => {
+      if (n.usuarioId === USUARIO) n.leido = true;
+    });
+    return { ok: true };
+  }),
+);
+
+/* ---------- Servidor HTTP ---------- */
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".webp": "image/webp",
+};
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
+function send(res, status, data, headers = {}) {
+  res.writeHead(status, { ...SECURITY_HEADERS, ...headers });
+  res.end(data);
+}
+const json = (res, status, obj, headers = {}) => send(res, status, JSON.stringify(obj), { "Content-Type": MIME[".json"], "Cache-Control": "no-store", ...headers });
+
+const COOKIE_ACCESS = "cb_access";
+const COOKIE_REFRESH = "cb_refresh";
+const cookieOptions = (maxAge) => `Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;
+function parseCookies(req) {
+  const cookies = {};
+  for (const part of (req.headers.cookie || "").split(";")) {
+    const separator = part.indexOf("=");
+    if (separator < 1) continue;
+    try {
+      const key = decodeURIComponent(part.slice(0, separator).trim());
+      const value = decodeURIComponent(part.slice(separator + 1).trim());
+      if (key) cookies[key] = value;
+    } catch { /* Ignora cookies malformadas; la sesión se validará con los tokens válidos. */ }
+  }
+  return cookies;
+}
+function sessionCookies(session) {
+  const accessAge = Math.max(60, Math.min(Number(session.expires_in) || 3600, 86400));
+  return [
+    `${COOKIE_ACCESS}=${encodeURIComponent(session.access_token)}; ${cookieOptions(accessAge)}`,
+    `${COOKIE_REFRESH}=${encodeURIComponent(session.refresh_token)}; ${cookieOptions(60 * 60 * 24 * 60)}`,
+  ];
+}
+const clearSessionCookies = () => [
+  `${COOKIE_ACCESS}=; ${cookieOptions(0)}`,
+  `${COOKIE_REFRESH}=; ${cookieOptions(0)}`,
+];
+function authRateLimit(req, bucket, limit = 8) {
+  const ip = req.socket.remoteAddress || "unknown";
+  const key = `${bucket}:${ip}`;
+  const now = Date.now();
+  if (authAttempts.size > 5000) {
+    for (const [entry, value] of authAttempts) if (value.reset < now) authAttempts.delete(entry);
+  }
+  const current = authAttempts.get(key) || { count: 0, reset: now + 15 * 60_000 };
+  if (now > current.reset) { current.count = 0; current.reset = now + 15 * 60_000; }
+  current.count += 1;
+  authAttempts.set(key, current);
+  if (current.count > limit) fail(429, "Demasiados intentos. Espera 15 minutos antes de volver a intentarlo.");
+}
+async function authenticatedContext(req, res) {
+  const cookies = parseCookies(req);
+  let accessToken = cookies[COOKIE_ACCESS];
+  let user = null;
+  let refreshed = null;
+  if (accessToken) {
+    try { user = await supabaseAuth.getUser(accessToken); }
+    catch (error) {
+      if (error.status !== 401 && error.status !== 403) throw new HttpError(503, "No pudimos verificar tu sesión. Intenta de nuevo.");
+    }
+  }
+  if (!user?.id) {
+    if (!cookies[COOKIE_REFRESH]) throw new HttpError(401, "Inicia sesión para continuar.");
+    try { refreshed = await supabaseAuth.refresh(cookies[COOKIE_REFRESH]); }
+    catch (error) {
+      if ([400,401,403].includes(error.status)) throw new HttpError(401, "Tu sesión expiró. Inicia sesión nuevamente.");
+      throw new HttpError(503, "No pudimos renovar tu sesión. Intenta de nuevo.");
+    }
+    if (!refreshed?.access_token || !refreshed?.user?.id) throw new HttpError(401, "Tu sesión expiró. Inicia sesión nuevamente.");
+    accessToken = refreshed.access_token;
+    user = refreshed.user;
+    res.setHeader("Set-Cookie", sessionCookies(refreshed));
+  }
+  return {
+    user: { id: user.id, email: user.email, displayName: user.user_metadata?.display_name || "" },
+    accessToken,
+    supabase: new SupabaseRest({ url: process.env.SUPABASE_URL, anonKey: process.env.SUPABASE_ANON_KEY, accessToken }),
+  };
+}
+
+async function handleAuth(req, res, pathname, url) {
+  if (req.method === "GET" && pathname === "/api/auth/config") return json(res, 200, { configured: supabaseAuth.configured, ready: DATA_BACKEND === "supabase" && supabaseAuth.configured, localAvailable: DATA_BACKEND !== "supabase", registrationEnabled: PUBLIC_SIGNUPS_ENABLED });
+  if (DATA_BACKEND !== "supabase") return json(res, 503, { error: "El acceso por cuentas todavía no está habilitado. El modo local sigue disponible." });
+  if (!supabaseAuth.configured) return json(res, 503, { error: "Falta configurar SUPABASE_URL y SUPABASE_ANON_KEY en el servidor." });
+  const cookies = parseCookies(req);
+  const setSession = (session, status = 200, extra = {}) => json(res, status, extra, { "Set-Cookie": sessionCookies(session) });
+  const refreshSession = async () => {
+    if (!cookies[COOKIE_REFRESH]) return null;
+    try {
+      const session = await supabaseAuth.refresh(cookies[COOKIE_REFRESH]);
+      return session?.access_token ? session : null;
+    } catch (error) {
+      if ([400,401,403].includes(error.status)) return null;
+      throw new HttpError(503, "No pudimos renovar tu sesión. Intenta de nuevo.");
+    }
+  };
+  try {
+    if (req.method === "GET" && pathname === "/api/auth/session") {
+      let access = cookies[COOKIE_ACCESS];
+      let user = null;
+      let shouldRefresh = !access;
+      if (access) {
+        try { user = await supabaseAuth.getUser(access); }
+        catch (error) {
+          if (error.status === 401 || error.status === 403) shouldRefresh = true;
+          else return json(res, 503, { error: "No pudimos verificar la sesión en este momento." });
+        }
+      }
+      if (user?.id) return json(res, 200, { authenticated: true, user: { id: user.id, email: user.email, displayName: user.user_metadata?.display_name || "" } });
+      if (!shouldRefresh) return json(res, 503, { error: "No pudimos verificar la sesión en este momento." });
+      const refreshed = await refreshSession();
+      if (refreshed) return setSession(refreshed, 200, { authenticated: true, user: { id: refreshed.user?.id, email: refreshed.user?.email, displayName: refreshed.user?.user_metadata?.display_name || "" } });
+      return json(res, 200, { authenticated: false }, { "Set-Cookie": clearSessionCookies() });
+    }
+    if (!["POST"].includes(req.method)) return json(res, 405, { error: "Método no permitido." }, { Allow: "GET, POST" });
+    if (!(req.headers["content-type"] || "").toLowerCase().includes("application/json")) return json(res, 415, { error: "La petición debe usar JSON." });
+    const origin = req.headers.origin;
+    if (origin) {
+      const allowedOrigin = process.env.SITE_URL ? new URL(process.env.SITE_URL).origin : `http://${req.headers.host}`;
+      if (new URL(origin).origin !== allowedOrigin) return json(res, 403, { error: "Origen de petición no permitido." });
+    }
+    const body = await readBody(req);
+    if (pathname === "/api/auth/register") {
+      if (!PUBLIC_SIGNUPS_ENABLED) return json(res, 403, { error: "CreatorBrain está en beta privada. Necesitas una invitación para crear tu cuenta." });
+      authRateLimit(req, "register", 5);
+      const email = texto(body.email, "correo", 254).toLowerCase();
+      const password = typeof body.password === "string" ? body.password : "";
+      if (password.length < 8 || password.length > 128) fail(400, "La contraseña debe tener entre 8 y 128 caracteres.");
+      const displayName = texto(body.displayName, "nombre", 80);
+      const siteUrl = (process.env.SITE_URL || `http://${req.headers.host}`).replace(/\/$/, "");
+      const result = await supabaseAuth.signUp(email, password, displayName, `${siteUrl}/auth-callback.html`);
+      if (result.access_token && result.refresh_token) return setSession(result, 201, { authenticated: true, confirmationRequired: false, user: { id: result.user?.id, email: result.user?.email, displayName } });
+      return json(res, 201, { authenticated: false, confirmationRequired: true, message: "Revisa tu correo para confirmar la cuenta antes de iniciar sesión." });
+    }
+    if (pathname === "/api/auth/login") {
+      authRateLimit(req, "login", 8);
+      const email = texto(body.email, "correo", 254).toLowerCase();
+      const password = typeof body.password === "string" ? body.password : "";
+      if (!password || password.length > 128) fail(400, "Escribe tu contraseña.");
+      const result = await supabaseAuth.signIn(email, password);
+      return setSession(result, 200, { authenticated: true, user: { id: result.user?.id, email: result.user?.email, displayName: result.user?.user_metadata?.display_name || "" } });
+    }
+    if (pathname === "/api/auth/recover") {
+      authRateLimit(req, "recover", 4);
+      const email = texto(body.email, "correo", 254).toLowerCase();
+      const siteUrl = (process.env.SITE_URL || `http://${req.headers.host}`).replace(/\/$/, "");
+      await supabaseAuth.recover(email, `${siteUrl}/auth-callback.html`);
+      return json(res, 200, { ok: true, message: "Si existe una cuenta con ese correo, recibirás instrucciones para recuperar el acceso." });
+    }
+    if (pathname === "/api/auth/establish") {
+      const accessToken = typeof body.accessToken === "string" ? body.accessToken : "";
+      const refreshToken = typeof body.refreshToken === "string" ? body.refreshToken : "";
+      if (!accessToken || !refreshToken) fail(400, "No pudimos validar el enlace de acceso.");
+      const user = await supabaseAuth.getUser(accessToken);
+      return setSession({ access_token: accessToken, refresh_token: refreshToken, expires_in: 3600, user }, 200, { authenticated: true });
+    }
+    if (pathname === "/api/auth/password") {
+      const context = await authenticatedContext(req, res);
+      const password = typeof body.password === "string" ? body.password : "";
+      if (password.length < 8 || password.length > 128) fail(400, "La nueva contraseña debe tener entre 8 y 128 caracteres.");
+      await supabaseAuth.updatePassword(context.accessToken, password);
+      return json(res, 200, { ok: true, message: "Tu contraseña se actualizó correctamente." });
+    }
+    if (pathname === "/api/auth/logout") {
+      if (cookies[COOKIE_ACCESS]) await supabaseAuth.signOut(cookies[COOKIE_ACCESS]).catch(() => {});
+      return json(res, 200, { ok: true }, { "Set-Cookie": clearSessionCookies() });
+    }
+    return json(res, 404, { error: "Ruta de autenticación no encontrada." });
+  } catch (err) {
+    // Diagnóstico local sin registrar correo, contraseña, cookies ni tokens.
+    console.error("[CreatorBrain Auth] Falló una operación de autenticación:", {
+      status: Number(err?.status) || 500,
+      code: typeof err?.code === "string" ? err.code : null,
+      message: String(err?.message || "Error desconocido").slice(0, 240),
+    });
+    if (err instanceof HttpError) return json(res, err.status, { error: err.message });
+    const status = Number(err.status) || 500;
+    const message = status === 400 || status === 401 || status === 422
+      ? "No pudimos validar esos datos. Revisa el correo y la contraseña e inténtalo de nuevo."
+      : status === 429 ? "Demasiados intentos. Espera un momento antes de volver a intentarlo."
+      : "No pudimos completar la autenticación. Inténtalo de nuevo más tarde.";
+    return json(res, status, { error: message });
+  }
+}
+
+async function readBody(req) {
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 3_500_000) fail(413, "La petición es demasiado grande. Las fotos deben pesar máximo 2 MB.");
+    chunks.push(chunk);
+  }
+  if (!chunks.length) return {};
+  try {
+    const parsedBody = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+      fail(400, "El cuerpo de la petición debe ser un objeto JSON.");
+    }
+    return parsedBody;
+  } catch {
+    fail(400, "El cuerpo de la petición no es JSON válido.");
+  }
+}
+
+async function serveStatic(res, pathname) {
+  const rel = pathname === "/" ? "/index.html" : decodeURIComponent(pathname);
+  const file = path.resolve(PUBLIC_DIR, `.${path.normalize(rel)}`);
+  if (file !== PUBLIC_DIR && !file.startsWith(`${PUBLIC_DIR}${path.sep}`)) return send(res, 403, "Prohibido");
+  try {
+    const data = await readFile(file);
+    send(res, 200, data, { "Content-Type": MIME[path.extname(file)] ?? "application/octet-stream" });
+  } catch {
+    const index = await readFile(path.join(PUBLIC_DIR, "index.html"));
+    send(res, 200, index, { "Content-Type": MIME[".html"] });
+  }
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  try {
+    // Endpoint público y ligero para que Render compruebe que el proceso está vivo.
+    if (req.method === "GET" && url.pathname === "/healthz") {
+      return json(res, 200, { status: "ok", service: "creatorbrain" });
+    }
+    if (!url.pathname.startsWith("/api/")) return await serveStatic(res, url.pathname);
+    if (url.pathname.startsWith("/api/auth/")) return await handleAuth(req, res, url.pathname, url);
+    for (const r of routes) {
+      if (r.method !== req.method) continue;
+      const m = url.pathname.match(r.regex);
+      if (!m) continue;
+      const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+      const body = ["POST", "PUT"].includes(req.method) ? await readBody(req) : {};
+      if (DATA_BACKEND === "supabase") {
+        if (["POST", "PUT", "DELETE"].includes(req.method) && req.headers.origin) {
+          const allowedOrigin = process.env.SITE_URL ? new URL(process.env.SITE_URL).origin : `http://${req.headers.host}`;
+          if (new URL(req.headers.origin).origin !== allowedOrigin) throw new HttpError(403, "Origen de petición no permitido.");
+        }
+        const context = await authenticatedContext(req, res);
+        const result = await handleSupabaseApi(req.method, url.pathname, body, url.searchParams, context, {
+          getTrends: process.env.CREATORBRAIN_TEST_NO_NEWS === "1" ? async () => null : noticiasReales,
+        });
+        if (result === null) throw new HttpError(404, "Ruta no encontrada.");
+        return json(res, 200, result);
+      }
+      return json(res, 200, await r.handler(params, body, url.searchParams, null));
+    }
+    json(res, 404, { error: "Ruta no encontrada." });
+  } catch (err) {
+    if (err instanceof HttpError) return json(res, err.status, { error: err.message });
+    if (Number.isInteger(err?.status) && err.status >= 400 && err.status < 600) {
+      const status = err.status;
+      const message = status === 401 ? "Inicia sesión para continuar." : status === 403 ? "No tienes permiso para realizar esta acción." : err.message || "No se pudo completar la operación.";
+      return json(res, status, { error: message });
+    }
+    console.error(err);
+    json(res, 500, { error: "Algo salió mal en el servidor. Intenta de nuevo en un momento." });
+  }
+}).listen(PORT, "0.0.0.0", () => console.log(`CreatorBrain listo en el puerto ${PORT}`));
